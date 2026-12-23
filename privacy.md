@@ -8,13 +8,13 @@ Welcome to osx-menubar-translate! Your privacy is important to us. This Privacy 
 
 We do not collect, store, or process any personal information from our users. This includes, but is not limited to, names, email addresses, phone numbers, and payment information.
 
-## Third-Party Websites
+## Google Translate
 
-Our app may contain links to third-party websites. Please be aware that we are not responsible for the privacy practices of these websites. When you access a third-party website through our app, their privacy policy will apply to any information you provide to them.
+The app shows the Google Translate website. The text that you translate goes to Google, and Google can set cookies and collect data, as it does when you open the website in a browser. [Google's privacy policy](https://policies.google.com/privacy) applies to that. We do not see or receive your text.
 
 ## Cookies and Tracking Technologies
 
-Since we do not collect any personal information, we do not use cookies or other tracking technologies to monitor your activity within our app.
+Since we do not collect any personal information, we add no cookies or other tracking technologies of our own to monitor your activity within our app.
 
 ## Data Security
 

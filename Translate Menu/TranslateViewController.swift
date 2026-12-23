@@ -60,10 +60,8 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
             // Match the under-page background to the system appearance to avoid a white flash
             // while loading in dark mode
             webView.underPageBackgroundColor = .windowBackgroundColor
-            progressIndicator.isHidden = false
-            progressIndicator.startAnimation(nil)
             webView.navigationDelegate = self
-            activeNavigation = webView.load(getTranslateURL(textToTranslate: pendingText ?? ""))
+            startLoading(text: pendingText ?? "")
         }
     }
 
@@ -97,7 +95,15 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
         }
     }
 
-    /// Page finished loading: stop the spinner and focus the input.
+    /// The page has started to appear. Stop the spinner here instead of in didFinish, which
+    /// waits for every image and script: one slow request would leave it spinning over a page
+    /// that already works.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard navigation === activeNavigation else { return }
+        hideProgress()
+    }
+
+    /// Page finished loading: focus the input.
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard navigation === activeNavigation else { return }
         activeNavigation = nil
@@ -117,9 +123,7 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         guard navigation === activeNavigation else { return }
         if (error as NSError).code == NSURLErrorCancelled { return }
-        activeNavigation = nil
-        urlLoaded = false
-        hideProgress()
+        loadDidFail()
     }
 
     /// Failed during the provisional phase (e.g. DNS failure, or a new load cancelling an
@@ -128,9 +132,58 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         guard navigation === activeNavigation else { return }
         if (error as NSError).code == NSURLErrorCancelled { return }
+        loadDidFail()
+    }
+
+    /// The page's own process crashed or was stopped to free memory, which leaves a blank view.
+    /// If the popover is closed, the next opening loads the page again.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loadDidFail()
+    }
+
+    /// Shown instead of a blank popover when the page can't load.
+    private lazy var loadErrorView: NSView = {
+        let label = NSTextField(wrappingLabelWithString:
+            "Google Translate could not be loaded. Check your internet connection.")
+        label.alignment = .center
+        let button = NSButton(title: "Try Again", target: self, action: #selector(retryLoading))
+        let stack = NSStackView(views: [label, button])
+        stack.orientation = .vertical
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stack.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -60)
+        ])
+        return stack
+    }()
+
+    /// Starts loading the page with `text`, with the spinner on.
+    private func startLoading(text: String) {
+        loadErrorView.isHidden = true
+        webView.isHidden = false
+        progressIndicator.isHidden = false
+        progressIndicator.startAnimation(nil)
+        var request = getTranslateURL(textToTranslate: text)
+        // The default is 60 seconds, which looks like the app hangs.
+        request.timeoutInterval = 20
+        activeNavigation = webView.load(request)
+    }
+
+    private func loadDidFail() {
         activeNavigation = nil
         urlLoaded = false
         hideProgress()
+        webView.isHidden = true
+        loadErrorView.isHidden = false
+    }
+
+    @objc
+    private func retryLoading() {
+        urlLoaded = true
+        startLoading(text: pendingText ?? "")
     }
 
     private func hideProgress() {
@@ -146,12 +199,8 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
         pendingText = text
         guard isViewLoaded, webView != nil else { return }
 
-        progressIndicator.isHidden = false
-        progressIndicator.startAnimation(nil)
-        // Track this navigation too: the delegate callbacks below ignore anything that
-        // isn't the active navigation, so without this the spinner started above would
-        // never be stopped by didFinish and every Services translation would spin forever.
-        activeNavigation = webView.load(getTranslateURL(textToTranslate: text))
+        urlLoaded = true
+        startLoading(text: text)
     }
 
     /// Builds the Google Translate URL for the given text.
