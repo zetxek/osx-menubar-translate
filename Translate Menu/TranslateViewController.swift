@@ -36,10 +36,8 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
     /// The currently in-flight navigation, used to ignore stale/cancelled callbacks
     /// from superseded loads (e.g. when a new load cancels an old one).
     private var activeNavigation: WKNavigation?
-    /// Whether the dark-mode user script has been registered. User scripts accumulate
-    /// in the shared configuration, so a retry after a failed load (urlLoaded reset)
-    /// must not register the same script again.
-    private var darkModeScriptInstalled = false
+    /// Shows the error if the page has not started to appear in time
+    private var loadDeadline: DispatchWorkItem?
     /// Cold-start stash: text arriving before the view has loaded is held here and loaded
     /// in viewWillAppear. Without it, the first Services invocation after a cold start
     /// drops its text. Held until a navigation carrying it finishes, so a failed load can
@@ -47,6 +45,17 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
     private var pendingText: String?
     /// Google Translate URL; the text parameter carries the string to translate
     let defaultUrl = "https://translate.google.com?text="
+
+    /// Setup that must not depend on how the first page load starts: a Services request can load
+    /// the page before the popover has ever appeared.
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        installDarkModeStyle()
+        // Match the under-page background to the system appearance to avoid a white flash
+        // while loading in dark mode
+        webView.underPageBackgroundColor = .windowBackgroundColor
+        webView.navigationDelegate = self
+    }
 
     override func viewWillAppear() {
         super.viewWillAppear()
@@ -56,11 +65,6 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
         // spinning forever, since no navigation follows to stop it.
         if !urlLoaded {
             urlLoaded = true
-            installDarkModeStyle()
-            // Match the under-page background to the system appearance to avoid a white flash
-            // while loading in dark mode
-            webView.underPageBackgroundColor = .windowBackgroundColor
-            webView.navigationDelegate = self
             startLoading(text: pendingText ?? "")
         }
     }
@@ -166,10 +170,18 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
         webView.isHidden = false
         progressIndicator.isHidden = false
         progressIndicator.startAnimation(nil)
-        var request = getTranslateURL(textToTranslate: text)
-        // The default is 60 seconds, which looks like the app hangs.
-        request.timeoutInterval = 20
-        activeNavigation = webView.load(request)
+        activeNavigation = webView.load(getTranslateURL(textToTranslate: text))
+
+        // URLRequest's own timeout restarts whenever data arrives, so a very slow connection
+        // could keep the spinner on. Give up after 20 seconds without a page.
+        let deadline = DispatchWorkItem { [weak self] in
+            guard let self = self else { return }
+            self.loadDidFail()
+            self.webView.stopLoading()
+        }
+        loadDeadline?.cancel()
+        loadDeadline = deadline
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20, execute: deadline)
     }
 
     private func loadDidFail() {
@@ -187,6 +199,7 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
     }
 
     private func hideProgress() {
+        loadDeadline?.cancel()
         progressIndicator.stopAnimation(nil)
         progressIndicator.isHidden = true
     }
@@ -223,11 +236,8 @@ class TranslateViewController: NSViewController, WKNavigationDelegate {
     /// means WKWebView passes the app's appearance through to the page, so it follows
     /// light/dark switches live with no toggle and no reload. It doesn't depend on Google's
     /// class names (all obfuscated), so it survives their page redesigns.
+    /// Call it once: user scripts accumulate in the shared configuration.
     private func installDarkModeStyle() {
-        // One-time registration: addUserScript accumulates in the shared configuration,
-        // so re-entering via a urlLoaded retry would otherwise stack duplicate scripts.
-        guard !darkModeScriptInstalled else { return }
-        darkModeScriptInstalled = true
         let js = """
         const style = document.createElement('style');
         style.textContent = `
