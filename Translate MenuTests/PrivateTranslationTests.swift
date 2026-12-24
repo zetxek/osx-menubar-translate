@@ -22,6 +22,7 @@
 import XCTest
 @testable import Translate_Menu
 
+@available(macOS 13.0, *)
 final class PrivateTranslationTests: XCTestCase {
     private var defaults: UserDefaults!
     private let suite = "PrivateTranslationTests"

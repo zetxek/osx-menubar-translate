@@ -27,6 +27,7 @@ import Translation
 ///
 /// Text in one is translated into the other, so a single shortcut covers both reading a
 /// message and writing the answer, with nothing to choose each time.
+@available(macOS 13.0, *)
 struct LanguagePair: Equatable {
     var first: Locale.Language
     var second: Locale.Language
@@ -70,6 +71,7 @@ enum PrivateTranslationPreferences {
         defaults.set(enabled, forKey: enabledKey)
     }
 
+    @available(macOS 13.0, *)
     static func pair(in defaults: UserDefaults = .standard,
                      preferredLanguages: [String] = Locale.preferredLanguages) -> LanguagePair {
         if let first = defaults.string(forKey: firstKey), let second = defaults.string(forKey: secondKey) {
@@ -78,6 +80,7 @@ enum PrivateTranslationPreferences {
         return defaultPair(preferredLanguages: preferredLanguages)
     }
 
+    @available(macOS 13.0, *)
     static func setPair(_ pair: LanguagePair, in defaults: UserDefaults = .standard) {
         defaults.set(pair.first.minimalIdentifier, forKey: firstKey)
         defaults.set(pair.second.minimalIdentifier, forKey: secondKey)
@@ -85,6 +88,7 @@ enum PrivateTranslationPreferences {
 
     /// The first two different languages the user listed in System Settings, filled up with
     /// English and Spanish. Regions are dropped: they are rarely what tells two apart.
+    @available(macOS 13.0, *)
     static func defaultPair(preferredLanguages: [String]) -> LanguagePair {
         var codes: [String] = []
         for identifier in preferredLanguages + ["en", "es"] {
