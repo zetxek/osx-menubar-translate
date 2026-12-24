@@ -15,9 +15,7 @@ You can open the application from your menubar, as well as from the macOS contex
 Get the latest binary from [the releases section](https://github.com/zetxek/osx-menubar-translate/releases).
 Unzip the file and drag & drop it into the Applications folder.
 
-**The first time you open it, right-click the app and choose Open** (rather than double-clicking), then confirm. macOS will otherwise refuse to launch it, saying it can't verify the developer.
-
-That's because the app isn't notarized — notarization requires a paid Apple Developer Program membership, and this is a free app I maintain in my spare time. The build is ad-hoc signed instead, exactly as previous releases have been. You only need the right-click once; afterwards it opens normally.
+From version 1.2.8, the app is signed and notarized by Apple, so it opens normally. Older versions need a right-click and **Open** the first time.
 
 Requirements: macOS 12.4+, Intel or Apple Silicon.
 
@@ -130,7 +128,7 @@ xcodebuild test -project "Translate Menu.xcodeproj" -scheme "Translate Menu" \
 `scripts/release.sh <version>` builds, packages and verifies a release, refusing to continue if anything is wrong. Bump `MARKETING_VERSION` in both build configurations first.
 
 ```bash
-scripts/release.sh X.Y.Z --adhoc
+scripts/release.sh X.Y.Z
 gh release create vX.Y.Z ./TranslateMenu-X.Y.Z.zip --title "vX.Y.Z" --notes-file notes.md
 ```
 
@@ -138,9 +136,9 @@ Replace `X.Y.Z` with the version you just bumped to. `scripts/release.sh` refuse
 if it doesn't match `MARKETING_VERSION`, and prints the project's current version if you
 run it with no arguments.
 
-`--adhoc` is currently required, because notarization needs an active Apple Developer Program membership and this project's has expired. An expired membership silently drops you to a free "Personal Team", which cannot create a Developer ID certificate or notarize at all — Xcode will only offer you Apple Development certificates.
+The script signs with Developer ID, notarizes, staples and verifies that Gatekeeper accepts the result. This needs an active Apple Developer Program membership. An expired one silently drops you to a free "Personal Team", which cannot create a Developer ID certificate or notarize. In that case, `--adhoc` still makes a build, but users must right-click and choose Open the first time.
 
-If the membership is ever renewed, drop `--adhoc` and the script will sign with Developer ID, notarize, staple and verify Gatekeeper accepts the result. That also needs a notarytool keychain profile named `notary`:
+Signing needs a Developer ID Application certificate. Notarizing needs a notarytool keychain profile named `notary`:
 
 ```bash
 xcrun notarytool store-credentials notary \
