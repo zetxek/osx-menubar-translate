@@ -25,6 +25,10 @@
 		FC32F2806B452F8026449579 /* GlobalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054AE720EF7A4AABBCC1B727 /* GlobalShortcutTests.swift */; };
 		D1E5A7C93B4F4A0E8C2B6F13 /* EditShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E5A7C93B4F4A0E8C2B6F11 /* EditShortcut.swift */; };
 		D1E5A7C93B4F4A0E8C2B6F14 /* EditShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E5A7C93B4F4A0E8C2B6F12 /* EditShortcutTests.swift */; };
+		A7C1E05D2E4B4F6A8C9D0E2F /* PrivateTranslation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E05D2E4B4F6A8C9D0E1F /* PrivateTranslation.swift */; };
+		A7C1E15D2E4B4F6A8C9D0E2F /* ReplaceSelectionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E15D2E4B4F6A8C9D0E1F /* ReplaceSelectionService.swift */; };
+		A7C1E25D2E4B4F6A8C9D0E2F /* PrivateTranslationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E25D2E4B4F6A8C9D0E1F /* PrivateTranslationSettingsView.swift */; };
+		A7C1E35D2E4B4F6A8C9D0E2F /* PrivateTranslationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E35D2E4B4F6A8C9D0E1F /* PrivateTranslationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +64,10 @@
 		F9CA5D2CD9E26800DE52D9F2 /* PasteboardText.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PasteboardText.swift; path = "Translate Menu/PasteboardText.swift"; sourceTree = SOURCE_ROOT; };
 		D1E5A7C93B4F4A0E8C2B6F11 /* EditShortcut.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EditShortcut.swift; path = "Translate Menu/EditShortcut.swift"; sourceTree = SOURCE_ROOT; };
 		D1E5A7C93B4F4A0E8C2B6F12 /* EditShortcutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EditShortcutTests.swift; path = "Translate MenuTests/EditShortcutTests.swift"; sourceTree = SOURCE_ROOT; };
+		A7C1E05D2E4B4F6A8C9D0E1F /* PrivateTranslation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrivateTranslation.swift; path = "Translate Menu/PrivateTranslation.swift"; sourceTree = SOURCE_ROOT; };
+		A7C1E15D2E4B4F6A8C9D0E1F /* ReplaceSelectionService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ReplaceSelectionService.swift; path = "Translate Menu/ReplaceSelectionService.swift"; sourceTree = SOURCE_ROOT; };
+		A7C1E25D2E4B4F6A8C9D0E1F /* PrivateTranslationSettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrivateTranslationSettingsView.swift; path = "Translate Menu/PrivateTranslationSettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		A7C1E35D2E4B4F6A8C9D0E1F /* PrivateTranslationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrivateTranslationTests.swift; path = "Translate MenuTests/PrivateTranslationTests.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +96,7 @@
 				054AE720EF7A4AABBCC1B727 /* GlobalShortcutTests.swift */,
 				D1E5A7C93B4F4A0E8C2B6F12 /* EditShortcutTests.swift */,
 				EB7583BACC41F98EB7255D5E /* PasteboardTextTests.swift */,
+				A7C1E35D2E4B4F6A8C9D0E1F /* PrivateTranslationTests.swift */,
 			);
 			name = "Translate MenuTests";
 			sourceTree = "<group>";
@@ -138,6 +147,9 @@
 				169A7A70292E08096E5B0C30 /* ShortcutRecorderView.swift */,
 				3455DA34E0783A9FE5E372F8 /* SettingsWindowController.swift */,
 				F9CA5D2CD9E26800DE52D9F2 /* PasteboardText.swift */,
+				A7C1E25D2E4B4F6A8C9D0E1F /* PrivateTranslationSettingsView.swift */,
+				A7C1E15D2E4B4F6A8C9D0E1F /* ReplaceSelectionService.swift */,
+				A7C1E05D2E4B4F6A8C9D0E1F /* PrivateTranslation.swift */,
 			);
 			name = "Translate Menu";
 			path = Quotes;
@@ -260,6 +272,9 @@
 				90CBC726DE69E6FCEF510C9E /* ShortcutRecorderView.swift in Sources */,
 				15BA783BB0F7C25D1A25CC5F /* SettingsWindowController.swift in Sources */,
 				3EB1C924D43A3B9E0C04FC43 /* PasteboardText.swift in Sources */,
+				A7C1E25D2E4B4F6A8C9D0E2F /* PrivateTranslationSettingsView.swift in Sources */,
+				A7C1E15D2E4B4F6A8C9D0E2F /* ReplaceSelectionService.swift in Sources */,
+				A7C1E05D2E4B4F6A8C9D0E2F /* PrivateTranslation.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -270,6 +285,7 @@
 				FC32F2806B452F8026449579 /* GlobalShortcutTests.swift in Sources */,
 				D1E5A7C93B4F4A0E8C2B6F14 /* EditShortcutTests.swift in Sources */,
 				12CEC867717EE8FE210103BD /* PasteboardTextTests.swift in Sources */,
+				A7C1E35D2E4B4F6A8C9D0E2F /* PrivateTranslationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

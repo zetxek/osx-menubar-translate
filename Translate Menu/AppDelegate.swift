@@ -48,6 +48,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotKeyCenter = HotKeyCenter()
     /// Kept alive so the window survives being closed and reopened
     private var settingsWindowController: SettingsWindowController?
+    /// Translates a selection on this Mac and hands it back to the app it came from
+    private let replaceSelectionService = ReplaceSelectionService()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Create the menu bar icon; isTemplate lets it adapt to light/dark menu bars automatically
@@ -271,6 +273,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         showPopover(sender: nil)
+    }
+
+    /// Services entry "Replace with Translation": the selection is translated on this Mac, and
+    /// macOS puts the text left on the pasteboard in its place. On an error the pasteboard is
+    /// left alone, so the selection stays as it was.
+    @objc
+    func replaceWithTranslation(_ pasteboard: NSPasteboard,
+                                userData: String,
+                                error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        do {
+            let translation = try replaceSelectionService.translation(of: pasteboard)
+            pasteboard.clearContents()
+            pasteboard.setString(translation, forType: .string)
+        } catch let failure {
+            error.pointee = failure.localizedDescription as NSString
+            replaceSelectionService.present(failure)
+        }
     }
 
     /// Adds the "Start at Login" toggle to the right-click menu, grouped with Settings…
