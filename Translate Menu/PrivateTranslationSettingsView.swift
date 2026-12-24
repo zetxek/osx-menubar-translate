@@ -55,8 +55,11 @@ final class PrivateTranslationSettingsView: NSStackView {
         for popup in [firstPopup, secondPopup] {
             popup.target = self
             popup.action = #selector(languageChanged)
+            // A menu is as wide as its longest language name; two of those widen the window.
+            popup.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
         let languages = NSStackView(views: [firstPopup, NSTextField(labelWithString: "⇄"), secondPopup])
+        firstPopup.widthAnchor.constraint(equalTo: secondPopup.widthAnchor).isActive = true
 
         // Without a width to wrap at, the long texts make the whole window wider.
         for label in [explanation, statusLabel] {

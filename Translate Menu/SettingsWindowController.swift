@@ -190,7 +190,7 @@ final class SettingsWindowController: NSWindowController {
             section.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 12),
             section.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -20),
         ])
-        window?.setContentSize(NSSize(width: 420, height: 450))
+        window?.setContentSize(NSSize(width: 420, height: 470))
         window?.center()
     }
 
