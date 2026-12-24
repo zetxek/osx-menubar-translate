@@ -20,6 +20,7 @@
 */
 
 import Cocoa
+import FoundationModels
 import SwiftUI
 import Translation
 
@@ -56,6 +57,12 @@ final class PrivateTranslationSettingsView: NSStackView {
             popup.action = #selector(languageChanged)
         }
         let languages = NSStackView(views: [firstPopup, NSTextField(labelWithString: "⇄"), secondPopup])
+
+        // Without a width to wrap at, the long texts make the whole window wider.
+        for label in [explanation, statusLabel] {
+            label.preferredMaxLayoutWidth = 380
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        }
 
         statusLabel.font = .systemFont(ofSize: 11)
         statusLabel.textColor = .secondaryLabelColor
@@ -138,13 +145,25 @@ final class PrivateTranslationSettingsView: NSStackView {
             case .installed:
                 self.show("Ready.", canDownload: false)
             case .supported:
-                self.show("Not ready. Turn on Apple Intelligence in System Settings, or get the languages here.",
-                          canDownload: true)
+                self.show(Self.notReadyMessage, canDownload: true)
             case .unsupported:
                 self.show("macOS can't translate between these two languages.", canDownload: false)
             @unknown default:
                 self.show("macOS did not say whether these languages are ready.", canDownload: true)
             }
+        }
+    }
+
+    /// Why the languages are missing, as far as macOS says. The translation uses the models of
+    /// Apple Intelligence, which can be turned on and still be downloading.
+    private static var notReadyMessage: String {
+        switch SystemLanguageModel.default.availability {
+        case .unavailable(.appleIntelligenceNotEnabled):
+            return "Not ready. Turn on Apple Intelligence in System Settings, or get the languages here."
+        case .unavailable(.modelNotReady):
+            return "Not ready. macOS has not finished preparing Apple Intelligence. Wait, or get the languages here."
+        default:
+            return "Not ready. Get the languages here."
         }
     }
 
@@ -185,9 +204,9 @@ private struct LanguageDownloadRequest: View {
                              preferredStrategy: PrivateTranslator.strategy) { session in
                 do {
                     try await session.prepareTranslation()
-                    await completion(nil)
+                    completion(nil)
                 } catch {
-                    await completion(error)
+                    completion(error)
                 }
             }
     }
