@@ -62,6 +62,27 @@
 				<string>NSRTFPboardType</string>
 			</array>
 		</dict>
+		<!-- Returns text as well as taking it, so macOS puts the translation in place of the
+		     selection. macOS offers it only where the selection can be edited. -->
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Replace with Translation</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>replaceWithTranslation</string>
+			<key>NSPortName</key>
+			<string>MenuTranslate</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+			</array>
+			<key>NSReturnTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

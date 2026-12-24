@@ -37,6 +37,8 @@ final class SettingsWindowController: NSWindowController {
     private let recorder = ShortcutRecorderView()
     private let statusLabel = NSTextField(labelWithString: "")
     private let servicesButton = NSButton(title: "Open Keyboard Settings", target: nil, action: nil)
+    /// Refreshes the on-device translation section, on the systems that have it
+    private var refreshPrivateTranslation: (() -> Void)?
 
     init(shortcut: GlobalShortcut?,
          initialError: String? = nil,
@@ -161,6 +163,35 @@ final class SettingsWindowController: NSWindowController {
             servicesButton.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             servicesButton.topAnchor.constraint(equalTo: selectionExplanation.bottomAnchor, constant: 8),
         ])
+
+        if #available(macOS 26.4, *) {
+            addPrivateTranslationSection(to: contentView)
+        }
+    }
+
+    @available(macOS 26.4, *)
+    private func addPrivateTranslationSection(to contentView: NSView) {
+        let divider = NSBox()
+        divider.boxType = .separator
+        let section = PrivateTranslationSettingsView()
+        refreshPrivateTranslation = { [weak section] in section?.refreshStatus() }
+
+        for view in [divider, section] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            contentView.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            divider.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            divider.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            divider.topAnchor.constraint(equalTo: servicesButton.bottomAnchor, constant: 16),
+
+            section.leadingAnchor.constraint(equalTo: divider.leadingAnchor),
+            section.trailingAnchor.constraint(equalTo: divider.trailingAnchor),
+            section.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 12),
+            section.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -20),
+        ])
+        window?.setContentSize(NSSize(width: 420, height: 470))
+        window?.center()
     }
 
     /// Opens Keyboard settings, where "Keyboard Shortcuts… → Services" is the place to put
@@ -209,6 +240,7 @@ final class SettingsWindowController: NSWindowController {
     /// the modern activate on 14+, the old one below it, and orderFrontRegardless() to
     /// force the window up even if activation is refused (which is what the popover does).
     func present() {
+        refreshPrivateTranslation?()
         if #available(macOS 14.0, *) {
             NSApp.activate()
         } else {
